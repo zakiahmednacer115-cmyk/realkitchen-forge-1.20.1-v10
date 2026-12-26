@@ -1,0 +1,43 @@
+
+name: Build Real Kitchen
+
+on:
+  push:
+    paths:
+      - 'realkitchen-forge-1.20.1-v10.zip'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.8'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q realkitchen-forge-1.20.1-v10.zip -d project
+
+      - name: Build mod
+        working-directory: project
+        run: gradle build --stacktrace
+
+      - name: Upload mod JAR
+        uses: actions/upload-artifact@v4
+        with:
+          name: RealKitchen-JAR
+          path: project/build/libs/*.jar
